@@ -153,6 +153,7 @@ def test_policy_predefinita(api, scuola, crea_token, richiesta):
         # Dispositivi per minori: VPN e DNS privato bloccati se la scuola non decide altrimenti
         "vpn_config_disabled": True,
         "private_dns_config_disabled": True,
+        "accounts_config_disabled": True,
     }
 
 

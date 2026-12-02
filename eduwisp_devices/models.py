@@ -110,6 +110,11 @@ class DevicePolicy(OrganizationOwned):
         help_text="impedisce di configurare VPN: le app VPN non possono attivarsi",
     )
     private_dns_config_disabled = models.BooleanField("DNS privato non modificabile", default=True)
+    accounts_config_disabled = models.BooleanField(
+        "account non modificabili",
+        default=True,
+        help_text="lo studente non può aggiungere o togliere account (Google, Samsung...)",
+    )
     updated_at = models.DateTimeField("aggiornata il", auto_now=True)
 
     class Meta:
@@ -132,6 +137,7 @@ class DevicePolicy(OrganizationOwned):
             "screen_capture_disabled": self.screen_capture_disabled,
             "vpn_config_disabled": self.vpn_config_disabled,
             "private_dns_config_disabled": self.private_dns_config_disabled,
+            "accounts_config_disabled": self.accounts_config_disabled,
         }
 
 
