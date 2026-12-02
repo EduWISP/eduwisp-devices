@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- `GET /news` per i controlli frequenti dei tablet. / *Lightweight news endpoint.*
 - Il tablet appena registrato si assegna da solo con matricola (o nome e cognome) e data di nascita: 24 ore, 5 tentativi, assegnazioni riconoscibili dal reparto IT. / *Newly enrolled tablets assign themselves to the student.*
 - Account del dispositivo non modificabili in partenza (`accounts_config_disabled`): lo studente non può aggiungerne. / *Account changes disabled by default.*
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*

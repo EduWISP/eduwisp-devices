@@ -148,6 +148,25 @@ class PolicyView(ProtocolView):
         return Response(body)
 
 
+class NewsView(ProtocolView):
+    """Solo la versione della policy: i tablet lo chiedono spesso, a schermo acceso."""
+
+    def get(self, request):
+        device, err = self.authenticated_device(request)
+        if err:
+            return err
+        policy = DevicePolicy.objects.filter(organization=device.organization).first()
+        versione = policy.version if policy else 0
+        for percorso in getattr(settings, "EDUWISP_POLICY_PROVIDERS", []):
+            fornitore = import_string(percorso)
+            leggera = getattr(fornitore, "version", None)
+            if leggera is not None:
+                versione += leggera(device)
+            else:
+                versione += (fornitore(device) or {}).get("version", 0)
+        return Response({"protocol_version": PROTOCOL_VERSION, "policy_version": versione})
+
+
 class AssignmentView(ProtocolView):
     def post(self, request):
         device, err = self.authenticated_device(request)
