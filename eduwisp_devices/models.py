@@ -70,6 +70,7 @@ class Device(OrganizationOwned):
         EnrollmentToken, on_delete=models.SET_NULL, null=True, blank=True, editable=False
     )
     enrolled_at = models.DateTimeField("registrato il", auto_now_add=True)
+    assignment_attempts = models.PositiveSmallIntegerField(default=0, editable=False)
     last_seen_at = models.DateTimeField("ultimo contatto", null=True, blank=True)
     policy_version_applied = models.PositiveIntegerField("versione policy applicata", default=0)
     compliant = models.BooleanField("conforme", null=True)
@@ -168,6 +169,12 @@ class DeviceAssignment(OrganizationOwned):
         help_text="vuoto = dispositivo condiviso della classe",
     )
     assigned_at = models.DateTimeField("assegnato il", default=timezone.now)
+    from_device = models.BooleanField(
+        "fatta dal tablet",
+        default=False,
+        editable=False,
+        help_text="con matricola o nome e data di nascita, subito dopo la registrazione",
+    )
     ended_at = models.DateTimeField("terminata il", null=True, blank=True)
     same_organization_fields = ("device", "school_class", "student")
 

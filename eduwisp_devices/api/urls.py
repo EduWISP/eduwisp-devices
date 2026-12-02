@@ -9,5 +9,6 @@ app_name = "eduwisp_protocol_v0"
 urlpatterns = [
     path("enroll", views.EnrollView.as_view(), name="enroll"),
     path("policy", views.PolicyView.as_view(), name="policy"),
+    path("assignment", views.AssignmentView.as_view(), name="assignment"),
     path("status", views.StatusView.as_view(), name="status"),
 ]
