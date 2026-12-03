@@ -139,5 +139,12 @@ class DevicePolicyAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
 @admin.register(DeviceAssignment)
 class DeviceAssignmentAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
     organization_roles = MANAGER_ROLES
-    list_display = ["device", "school_class", "student", "assigned_at", "ended_at"]
-    list_filter = ["school_class__school_year", "school_class__section__site"]
+    list_display = [
+        "device",
+        "school_class",
+        "student",
+        "from_device",
+        "assigned_at",
+        "ended_at",
+    ]
+    list_filter = ["from_device", "school_class__school_year", "school_class__section__site"]

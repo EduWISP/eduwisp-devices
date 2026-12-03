@@ -17,6 +17,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ..assignment import AssignmentClosed, StudentNotFound, assign, is_open
 from ..family import apply_choice, policy_section
 from ..models import Device, DevicePolicy, EnrollmentToken
 from ..secrets import check_secret, hash_secret
@@ -141,7 +142,51 @@ class PolicyView(ProtocolView):
         famiglia = policy_section(device)
         if famiglia is not None:
             body["family_access"] = famiglia
+        # Solo gli agenti che lo capiscono: per gli altri assegna il reparto IT.
+        if "assignment:student" in device.capabilities and is_open(device):
+            body["assignment_requested"] = True
         return Response(body)
+
+
+class NewsView(ProtocolView):
+    """Solo la versione della policy: i tablet lo chiedono spesso, a schermo acceso."""
+
+    def get(self, request):
+        device, err = self.authenticated_device(request)
+        if err:
+            return err
+        policy = DevicePolicy.objects.filter(organization=device.organization).first()
+        versione = policy.version if policy else 0
+        for percorso in getattr(settings, "EDUWISP_POLICY_PROVIDERS", []):
+            fornitore = import_string(percorso)
+            leggera = getattr(fornitore, "version", None)
+            if leggera is not None:
+                versione += leggera(device)
+            else:
+                versione += (fornitore(device) or {}).get("version", 0)
+        return Response({"protocol_version": PROTOCOL_VERSION, "policy_version": versione})
+
+
+class AssignmentView(ProtocolView):
+    def post(self, request):
+        device, err = self.authenticated_device(request)
+        if err:
+            return err
+        data = self.validated("student-assignment", request.data)
+        try:
+            a = assign(device, data)
+        except AssignmentClosed:
+            return error("assignment_closed", "Ora può farlo solo il reparto IT.", 409)
+        except StudentNotFound:
+            return error("student_not_found", "Dati non riconosciuti.", 404)
+        logger.info("Dispositivo %s assegnato dal tablet", device.pk)
+        return Response(
+            {
+                "protocol_version": PROTOCOL_VERSION,
+                "student": a.student.display_name,
+                "class": str(a.school_class),
+            }
+        )
 
 
 class StatusView(ProtocolView):
