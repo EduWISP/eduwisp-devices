@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
+from eduwisp_users.admin_sites import school_admin
 from eduwisp_users.models import Role
 from eduwisp_users.tenancy import OrganizationScopedAdminMixin
 
@@ -19,7 +20,7 @@ MANAGER_ROLES = [Role.SCHOOL_ADMIN, Role.IT_ADMIN]
 SESSION_KEY = "eduwisp_enrollment_token_{}"
 
 
-@admin.register(EnrollmentToken)
+@admin.register(EnrollmentToken, site=school_admin)
 class EnrollmentTokenAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
     organization_roles = MANAGER_ROLES
     list_display = [
@@ -54,7 +55,9 @@ class EnrollmentTokenAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
             super().save_model(request, obj, form, change)
 
     def response_add(self, request, obj, post_url_continue=None):
-        return redirect(reverse("admin:eduwisp_devices_enrollmenttoken_qr", args=[obj.pk]))
+        return redirect(
+            reverse(f"{self.admin_site.name}:eduwisp_devices_enrollmenttoken_qr", args=[obj.pk])
+        )
 
     def get_urls(self):
         return [
@@ -93,7 +96,7 @@ class DeviceAssignmentInline(OrganizationScopedAdminMixin, admin.TabularInline):
     fields = ["organization", "school_class", "student", "assigned_at", "ended_at"]
 
 
-@admin.register(Device)
+@admin.register(Device, site=school_admin)
 class DeviceAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
     inlines = [DeviceAssignmentInline]
     list_display = [
@@ -129,14 +132,14 @@ class DeviceAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
         return False
 
 
-@admin.register(DevicePolicy)
+@admin.register(DevicePolicy, site=school_admin)
 class DevicePolicyAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
     organization_roles = MANAGER_ROLES
     list_display = ["organization", "version", "camera_disabled", "screen_capture_disabled"]
     readonly_fields = ["version", "updated_at"]
 
 
-@admin.register(DeviceAssignment)
+@admin.register(DeviceAssignment, site=school_admin)
 class DeviceAssignmentAdmin(OrganizationScopedAdminMixin, admin.ModelAdmin):
     organization_roles = MANAGER_ROLES
     list_display = [
