@@ -13,7 +13,7 @@ from eduwisp_devices.models import EnrollmentToken
 from eduwisp_devices.platforms import android
 
 pytestmark = pytest.mark.django_db
-ADD_URL = "/admin/eduwisp_devices/enrollmenttoken/add/"
+ADD_URL = "/school/eduwisp_devices/enrollmenttoken/add/"
 
 
 def tecnico_di(organizzazione):
@@ -44,17 +44,17 @@ def test_qr_mostrato_una_sola_volta(client, scuola):
     assert 'id="eduwisp-qr"' in risposta.content.decode()
     token = EnrollmentToken.objects.get()
     assert token.created_by.username == "tecnico"
-    di_nuovo = client.get(f"/admin/eduwisp_devices/enrollmenttoken/{token.pk}/qr/")
+    di_nuovo = client.get(f"/school/eduwisp_devices/enrollmenttoken/{token.pk}/qr/")
     assert 'id="eduwisp-qr"' not in di_nuovo.content.decode()
 
 
 def test_tecnico_non_vede_i_token_di_altre_scuole(client, scuola, altra_scuola, crea_token):
     crea_token(altra_scuola)
     client.force_login(tecnico_di(scuola))
-    elenco = client.get("/admin/eduwisp_devices/enrollmenttoken/")
+    elenco = client.get("/school/eduwisp_devices/enrollmenttoken/")
     assert "Istituto Fittizio B" not in elenco.content.decode()
     altro = EnrollmentToken.objects.get(organization=altra_scuola)
-    assert client.get(f"/admin/eduwisp_devices/enrollmenttoken/{altro.pk}/qr/").status_code == 404
+    assert client.get(f"/school/eduwisp_devices/enrollmenttoken/{altro.pk}/qr/").status_code == 404
 
 
 def test_tecnico_non_crea_token_per_altre_scuole(client, scuola, altra_scuola):
